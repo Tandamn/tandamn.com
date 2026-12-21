@@ -45,7 +45,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .skip { position: absolute; left: -9999px; top: .5rem; z-index: 100; padding: .6rem .9rem; background: var(--butter); color: var(--navy); font-weight: 800; border: 3px solid var(--navy); }
 .skip:focus { left: 1rem; }
 
-/* top: the wordmark (home link) and the Accessible Version button */
+/* top: the wordmark (home link) */
 .top {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
   max-width: 48rem; width: 100%; margin-inline: auto;
@@ -58,17 +58,6 @@ a { color: inherit; text-underline-offset: 3px; }
 .wm .bang i { background: var(--bang); }
 .wm .dot i { background: var(--dot); }
 
-/* the home page's Accessible Version button */
-.a11y-link {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
-  background: var(--ink); color: var(--navy); text-decoration: none;
-  font: 600 15px/1 var(--font-display); box-shadow: 0 4px 14px rgba(20, 18, 42, .22);
-}
-.a11y-link svg { fill: currentColor; flex: none; }
-.a11y-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* phones: a round button with the icon alone; the words stay for screen readers */
-@media (max-width: 600px) { .a11y-link { width: 44px; padding: 0; justify-content: center; } .a11y-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-
 main {
   flex: 1; max-width: 48rem; width: 100%; margin-inline: auto;
   padding: 2.5rem max(1rem, env(safe-area-inset-right, 0px)) 2rem max(1rem, env(safe-area-inset-left, 0px));
@@ -78,8 +67,8 @@ h1 { margin: 0 0 1.5rem; font-family: var(--font-pixel); font-weight: 400; font-
 h2 { margin: 3rem 0 1rem; font-family: var(--font-pixel); font-weight: 400; font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
 
 /* founders: cream cards with the pink pixel shadow */
-.people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
-.people li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .9rem; background: var(--card-bg); color: var(--card-ink); padding: 1.25rem 1.4rem; box-shadow: 6px 6px 0 var(--bang); }
+.people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.5rem; }
+.people li { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .9rem; background: var(--card-bg); color: var(--card-ink); padding: 1.25rem 1.4rem; box-shadow: 6px 6px 0 var(--bang); }
 .people img { width: 120px; height: 120px; flex: none; border-radius: 50%; }
 .people .info { min-width: 0; }
 .people .name { display: block; font-size: 1.4rem; font-weight: 800; letter-spacing: -.01em; }
@@ -112,6 +101,8 @@ footer .bar a[aria-current] { text-decoration-thickness: 3px; }
 @media (max-width: 440px) { footer .bar { gap: .4rem .6rem; padding: .75rem .6rem; font-size: .8rem; } }
 
 </style>
+<script src="/vendor/nagishon/prepaint.js"></script>
+<link rel="stylesheet" href="/vendor/nagishon/site.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -130,7 +121,6 @@ footer .bar a[aria-current] { text-decoration-thickness: 3px; }
       <span class="dot" style="--m:url(assets/dot.png);left:94.72%;top:69.44%;width:5.28%;height:29.63%"><i></i></span>
     </span>
   </a>
-  <a class="a11y-link" href="team-accessible.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="4.2" r="2.2"/><path d="M4 7.6l8 1.2 8-1.2.4 2-5.6 1.2v3.4l2.4 7.6-2 .6-3.2-6.8-3.2 6.8-2-.6 2.4-7.6v-3.4L3.6 9.6z"/></svg><span>Accessible Version</span></a>
 </header>
 
 <main id="main" lang="en" dir="ltr">
@@ -161,5 +151,7 @@ footer .bar a[aria-current] { text-decoration-thickness: 3px; }
   </nav>
 </footer>
 
+<script src="/vendor/nagishon/nagishon.iife.js" defer data-nagishon data-locale="en" data-position="end"
+  data-launcher-shape="circle" data-statement-url="/accessibility.html" data-contact-url="mailto:support@tandamn.com"></script>
 </body>
 </html>

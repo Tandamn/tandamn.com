@@ -42,7 +42,6 @@
   --logo: #f8edd7;
   --bang: #f2b0c4;     /* pink "!" */
   --dot: #bfe5d4;      /* mint dot */
-  --a11y-bg: #f8edd7; --a11y-ink: #1c3055;   /* cream pill, readable on night and day */
   --night: #23203d;    /* navy ground */
   --butter: #fdd66c;
   --sky: #79b1fe;
@@ -51,17 +50,7 @@
   --font-pixel: "Silkscreen", ui-monospace, "Courier New", monospace;
   color-scheme: dark;
 }
-/* accessibility: skip link, the link to the accessible version; ambient motion rests after 5 s */
-.a11y-link {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
-  background: var(--a11y-bg); color: var(--a11y-ink); text-decoration: none;
-  font: 600 15px/1 var(--font-display); box-shadow: 0 4px 14px rgba(20, 18, 42, .22);
-}
-.a11y-link svg { fill: currentColor; flex: none; }
-.a11y-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* phones: a round button with the icon alone; the words stay for screen readers */
-@media (max-width: 600px) { .a11y-link { width: 44px; padding: 0; justify-content: center; } .a11y-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-.a11y-wrap { position: absolute; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(16px, env(safe-area-inset-right, 0px)); }
+/* accessibility: skip link; ambient motion rests after 5 s */
 .skip { position: absolute; left: -9999px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 100; padding: 10px 14px; background: #fdd66c; color: #1c3055; font-weight: 800; border: 3px solid #1c3055; }
 .skip:focus { left: max(16px, env(safe-area-inset-left, 0px)); }
 #wm { scroll-margin-top: 40vh; }  /* the skip link's target stays in full view */
@@ -185,6 +174,8 @@ main { position: relative; z-index: 10; }
 .pitch { margin: 0; max-width: 34ch; font-size: clamp(18px, 2.1vw, 22px); font-weight: 500; color: var(--ink); text-wrap: balance; }
 .stores { margin: 0; font-family: var(--font-pixel); font-size: 13px; letter-spacing: .08em; color: var(--sub); }
 .stores a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* the scroll animation moves this box: moving the button itself fights its hover transition */
+.cta-rise { display: grid; }
 .cta {
   display: inline-flex; align-items: center; gap: 12px; text-decoration: none;
   font-weight: 800; font-size: 20px; color: #1c3055; background: var(--butter);
@@ -224,7 +215,12 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
   .hint i, .badge i { animation: none; }
   .manifesto .w { opacity: 1; }
 }
+/* the same, for "stop motion" in the accessibility menu */
+html[data-nagishon-motion] .hint i, html[data-nagishon-motion] .badge i { animation: none; }
+html[data-nagishon-motion] .manifesto .w { opacity: 1; }
 </style>
+<script src="/vendor/nagishon/prepaint.js"></script>
+<link rel="stylesheet" href="/vendor/nagishon/site.css">
 </head>
 <body>
 <a class="skip" href="#wm">Skip to content</a>
@@ -235,8 +231,6 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
   <img class="night" src="assets/llama.webp" alt="" width="222" height="358">
   <img class="day" src="assets/llamaB.webp" alt="" width="175" height="262">
 </button>
-
-<div class="a11y-wrap"><a class="a11y-link" href="accessible.html"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="4.2" r="2.2"/><path d="M4 7.6l8 1.2 8-1.2.4 2-5.6 1.2v3.4l2.4 7.6-2 .6-3.2-6.8-3.2 6.8-2-.6 2.4-7.6v-3.4L3.6 9.6z"/></svg><span>Accessible Version</span></a></div>
 
 <main id="main">
   <section class="scene hero" id="hero">
@@ -270,7 +264,7 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
       <img class="name" id="tname" src="assets/tandy-wordmark-light.webp" alt="Tandy Messenger logo" width="980" height="337" loading="lazy" decoding="async">
     </div>
     <p class="pitch">Our first app is out, ready to download. Tandy Messenger is a group chat app with an AI llama who builds useful and fun little things for you and your friends.</p>
-    <a class="cta" href="https://tandymessenger.com/" id="cta">Meet Tandy Messenger <b>→</b></a>
+    <div class="cta-rise"><a class="cta" href="https://tandymessenger.com/" id="cta">Meet Tandy Messenger <b>→</b></a></div>
     <p class="stores">DOWNLOAD ON THE <a href="https://apps.apple.com/us/app/tandy-messenger/id6826318075">APP STORE</a> AND <a href="https://play.google.com/store/apps/details?id=com.tandamn.tandy">GOOGLE PLAY</a></p>
   </section>
 </main>
@@ -289,19 +283,23 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script>
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
   const root = document.documentElement;
+  // motion is off when the device asks for it, or with "stop motion" in the accessibility menu
+  const deviceReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduce = deviceReduce || root.hasAttribute('data-nagishon-motion');
 
   // ---------- motion rests (WCAG 2.2.2, IS 5568) ----------
   // Nothing moves by itself for more than 5 seconds: ambient animation (stars, clouds, floating art) runs while
   // the visitor scrolls, moves or taps, and rests 5 seconds after the last of those. Scroll-driven animation
-  // follows the visitor, so it needs no pause. With "reduce motion" on, nothing animates at all.
+  // follows the visitor, so it needs no pause. With motion off, nothing animates at all.
   const ambient = [], loop = t => (ambient.push(t), t);
   let still = false, stillAt = 0, restTimer = 0;
   const rest = () => { still = true; root.classList.add('still'); ambient.forEach(t => t.pause()); };
   const wake = () => {
-    clearTimeout(restTimer); restTimer = setTimeout(rest, 5000);
+    clearTimeout(restTimer);
+    if (reduce) { if (!still) rest(); return; }
+    restTimer = setTimeout(rest, 5000);
     if (!still) return;
     still = false; root.classList.remove('still'); ambient.forEach(t => t.resume());
   };
@@ -520,7 +518,14 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
   const dawnST = ScrollTrigger.create({ trigger: '#dawn', start: 'top top', end: '+=160%', pin: true });
 
   const mm = gsap.matchMedia();
+  // "stop motion" in the accessibility menu works at once: rebuild the scroll scenes with or without motion
+  addEventListener('nagishon:change', e => {
+    const next = deviceReduce || e.detail.stopMotion;
+    if (next === reduce) return;
+    reduce = next; wake(); gsap.matchMediaRefresh();
+  });
   mm.add('(prefers-reduced-motion: no-preference)', () => {
+    if (reduce) return;
     // 1 · letters fall into place
     const letters = gsap.utils.toArray('#wm i');
     const slots = gsap.utils.toArray('#wm span:not(.sr)');
@@ -548,7 +553,7 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
       .fromTo('#tile', { rotationY: 180, rotation: -20, scale: .4, y: 80 }, { rotationY: 0, rotation: 0, scale: 1, y: 0, ease: 'back.out(1.6)' }, 0)
       // movement only, no fade: the text keeps full contrast at every point of the scroll
       .fromTo('#tname', { y: 70, scale: .85 }, { y: 0, scale: 1, ease: 'power2.out' }, .1)
-      .fromTo('.pitch, .cta, .stores', { y: 50 }, { y: 0, stagger: .1, ease: 'power2.out' }, .2);
+      .fromTo('.pitch, .cta-rise, .stores', { y: 50 }, { y: 0, stagger: .1, ease: 'power2.out' }, .2);
     loop(gsap.to('.product', { y: -10, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
   });
 
@@ -575,5 +580,7 @@ footer .bar a:hover { text-decoration-thickness: 2px; }
   });
 })();
 </script>
+<script src="/vendor/nagishon/nagishon.iife.js" defer data-nagishon data-locale="en" data-position="end"
+  data-launcher-shape="circle" data-statement-url="/accessibility.html" data-contact-url="mailto:support@tandamn.com"></script>
 </body>
 </html>
